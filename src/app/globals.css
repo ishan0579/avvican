@@ -1,26 +1,173 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ============================================================
+   AVANTÉ — Luxury Design System
+   ============================================================ */
+
+@theme {
+  /* Surfaces */
+  --color-obsidian: #0a0a0a;
+  --color-charcoal: #141414;
+  --color-charcoal-2: #1c1c1c;
+  --color-charcoal-3: #242424;
+
+  /* Accents */
+  --color-champagne: #c8a96a;
+  --color-champagne-light: #e4cfa0;
+  --color-champagne-deep: #9c7c45;
+  --color-beige: #d9c9a8;
+
+  /* Text */
+  --color-ivory: #f4f0e8;
+  --color-mist: #a9a39a;
+
+  /* Fonts */
+  --font-display: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+
+  /* Easing */
+  --ease-luxury: cubic-bezier(0.65, 0.05, 0, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Animations */
+  --animate-breathe: breathe 6s ease-in-out infinite;
+  --animate-float: float 8s ease-in-out infinite;
+  --animate-shimmer: shimmer 8s linear infinite;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@keyframes breathe {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(1.06); opacity: 1; }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ============================================================
+   Base
+   ============================================================ */
+
+* { -webkit-font-smoothing: antialiased; }
+
+html {
+  background: var(--color-obsidian);
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar { display: none; }
+
+body {
+  background: var(--color-obsidian);
+  color: var(--color-ivory);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  cursor: none;
+}
+
+/* Re-enable native cursor on touch / coarse pointers */
+@media (hover: none), (pointer: coarse) {
+  body { cursor: auto; }
+}
+
+::selection {
+  background: var(--color-champagne);
+  color: #0a0a0a;
+}
+
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 300; }
+
+/* ============================================================
+   Utilities
+   ============================================================ */
+
+@layer utilities {
+  .font-display { font-family: var(--font-display); }
+
+  .text-balance { text-wrap: balance; }
+
+  .tracking-luxury { letter-spacing: 0.32em; }
+
+  .eased { transition-timing-function: var(--ease-luxury); }
+
+  /* Glassmorphism */
+  .glass {
+    background: rgba(255, 255, 255, 0.045);
+    backdrop-filter: blur(22px) saturate(140%);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+  }
+  .glass-dark {
+    background: rgba(10, 10, 10, 0.55);
+    backdrop-filter: blur(26px) saturate(120%);
+    -webkit-backdrop-filter: blur(26px) saturate(120%);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+  }
+  /* Near-opaque frosted surface for popovers (dropdowns, calendar) so the
+     content behind never bleeds through and stays readable. */
+  .glass-solid {
+    background: rgba(13, 13, 16, 0.975);
+    backdrop-filter: blur(24px) saturate(140%);
+    -webkit-backdrop-filter: blur(24px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+  }
+
+  /* Champagne gold text. Solid (not a background-clip gradient): the
+     SplitWords reveal wraps each word in an overflow-hidden, will-change
+     span that forms its own stacking context and clips a gradient to
+     transparent — which made gold headlines (e.g. the hero "Gran Canaria")
+     render invisible. A solid champagne reads identically on the dark UI. */
+  .text-gold {
+    color: var(--color-champagne-light);
+  }
+  .text-gold-shimmer {
+    background: linear-gradient(110deg, #9c7c45 0%, #e4cfa0 25%, #fff6e0 50%, #e4cfa0 75%, #9c7c45 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: var(--animate-shimmer);
+  }
+
+  .gold-hairline {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--color-champagne) 50%, transparent);
+  }
+
+  /* Film grain overlay */
+  .grain::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0.05;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .vignette {
+    box-shadow: inset 0 0 200px 60px rgba(0, 0, 0, 0.75);
+  }
+
+  .will-reveal { will-change: transform, opacity; }
+
+  .ken-burns { animation: kenBurns 24s ease-in-out infinite alternate; }
+  @keyframes kenBurns {
+    0% { transform: scale(1.05) translate(0, 0); }
+    100% { transform: scale(1.18) translate(-2%, -1.5%); }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Accessibility: respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
